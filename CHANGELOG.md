@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-09
+
 ### Fixed
 
 - `/tradecraft:lead` and `/tradecraft:pr-review` said `Explore` inherits the main model as the reason for banning it. In a recorded run it used Opus under a Fable session with `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`, neither the session's model nor the variable's. The ban stands; the reason is now that `tradecraft:scout` is pinned to Haiku, and `docs/orchestration-best-practices.md` section 12 records the run.
@@ -198,7 +200,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/pr-review` scores confidence on whether the defect exists, and posts CONFIRMED findings at every severity.
 - High-confidence PLAUSIBLE items appear in the review body, and a gap between what is shown and what is executed rates MEDIUM.
 
-[Unreleased]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.2...HEAD
+[0.11.2]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.10.1...v0.10.2
