@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `/tradecraft:lead` and `/tradecraft:pr-review` said `Explore` inherits the main model as the reason for banning it. In a recorded run it used Opus under a Fable session with `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`, neither the session's model nor the variable's. The ban stands; the reason is now that `tradecraft:scout` is pinned to Haiku, and `docs/orchestration-best-practices.md` section 12 records the run.
+
 ## [0.11.1] - 2026-11-26
 
 ### Fixed

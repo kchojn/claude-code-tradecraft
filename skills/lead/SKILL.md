@@ -23,7 +23,7 @@ For the rest of this session you are the lead. Delegate the work and keep the ju
 Pass these names to the Agent tool exactly as written; the `tradecraft:` prefix is the plugin's and a bare name does not resolve.
 
 - Agents set model and effort in their frontmatter. Never pass `model`, except `model: opus` to retry a failed `tradecraft:implementer` phase.
-- Never spawn `Explore`: it inherits the main model, and `tradecraft:scout` does the same search for less. Never Haiku on a phase that writes or reviews code.
+- Never spawn `Explore`: `tradecraft:scout` does the same search on Haiku, pinned in its frontmatter. Never Haiku on a phase that writes or reviews code.
 - Retries follow the delegation rules below.
 
 ## Size triage

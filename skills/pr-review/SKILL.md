@@ -104,7 +104,7 @@ Rules:
 
 - Custom agents set model and effort in their frontmatter; never pass `model` to them.
 - Haiku never finds or verifies defects. `tradecraft:scout` only maps paths.
-- Never spawn `Explore`: it inherits the main model.
+- Never spawn `Explore`: `tradecraft:scout` maps paths on Haiku, pinned in its frontmatter.
 - Finding and verifying are separate workers with separate contexts: a finder that judges itself drops half-believed candidates before anyone checks them. The trivial tier (section 3) is the exception.
 - Normal PR: two workers, one finder and one verifier. High-risk: three; the second finder reads the files in reverse order so the two passes attend to different hunks first, and a candidate both finders raise is a stronger signal. Large: one finder per subsystem plus one verifier. Add a worker only when evidence conflicts, a HIGH or BLOCKER candidate stays uncertain, or a finder reported `NEEDS_CONTEXT`.
 - Independent finders go in one message. The verifier waits for every finder's report. When the Agent tool returns the reports in the same turn, go on. When it starts the finders in the background, end the turn with one status line and do nothing else; each completion notice starts a new turn, and the review goes on when the last report is in. Never verify or publish on a partial set, and never poll a finder. A headless run must be started with `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` and an outer `timeout`: by default `claude -p` stops background subagents after ten minutes of idle waiting and exits.
