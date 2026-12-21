@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `/tradecraft:pr-review` approves, and dismisses its own stale change request, while auto-merge is on; before, a clean review posted COMMENT with `Approval withheld: auto-merge is on.` Only a person with write access can enable auto-merge, so the merge was already asked for. `docs/pr-review-research.md` section 25 has the sources.
+
 ## [0.11.2] - 2026-12-09
 
 ### Fixed
