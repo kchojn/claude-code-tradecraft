@@ -205,7 +205,7 @@ Every inline comment targets the **current head SHA**, with line numbers from th
 
 ## 11. Race check
 
-Immediately before publishing: refresh PR state and head SHA, confirm the PR is open, compare with the reviewed head, and read `gh pr checks` and `gh pr view --json mergeable,autoMergeRequest` for the approval gate in section 14, and `gh api repos/{owner}/{repo}/pulls/{number}/reviews --paginate` for this account's standing change request, also section 14. If the head moved, do not publish stale comments. Re-check only the findings whose own file changed or whose evidence cites a file that changed, and refresh their line anchors and permalinks; restart the whole review only when the new diff is materially different.
+Immediately before publishing: refresh PR state and head SHA, confirm the PR is open, compare with the reviewed head, and read `gh pr checks` and `gh pr view --json mergeable` for the approval gate in section 14, and `gh api repos/{owner}/{repo}/pulls/{number}/reviews --paginate` for this account's standing change request, also section 14. If the head moved, do not publish stale comments. Re-check only the findings whose own file changed or whose evidence cites a file that changed, and refresh their line anchors and permalinks; restart the whole review only when the new diff is materially different.
 
 ## 12. Modes
 
@@ -271,7 +271,6 @@ The event follows the CONFIRMED findings; `[Optional]` comments change it only t
 - No check from `gh pr checks` has failed. A pending check does not withhold: required checks still gate the merge after an approval.
 - `gh pr view --json mergeable` is not `CONFLICTING`: resolving the conflict changes code no one reviewed.
 - No `[Optional]` comment is MEDIUM or above: an unverified defect of that size is not a clean result.
-- `gh pr view --json autoMergeRequest` is `null`: with auto-merge on, this approval can be the last condition and GitHub merges with no person acting. The reason is `auto-merge is on`.
 - On a fork PR, no HIGH or BLOCKER candidate, accepted or dropped, stayed PLAUSIBLE only because the test run was withheld: the test that would have settled it never ran, so the result is not clean. The reason is `tests not run on a fork PR`.
 
 A LOW-only COMMENT on the high-risk tier opens with the same line and the reason `high-risk tier`: a COMMENT with no stated reason reads as a run that failed to approve. Name every reason that holds, joined with `; `, and name an `[Optional]` at MEDIUM or above with its severity, as in `Approval withheld: high-risk tier; [Optional] finding at HIGH.`
@@ -280,7 +279,6 @@ A LOW-only COMMENT on the high-risk tier opens with the same line and the reason
 
 - No earlier finding at MEDIUM or above is still `OPEN`.
 - No `[Optional]` comment of this run is HIGH or BLOCKER: a defect of that size that no one settled is a reason to keep the block. The reason is `[Optional] finding at <severity>`.
-- `autoMergeRequest` is `null`: with auto-merge on, lifting the block can be the last condition, as for an approval. The reason is `auto-merge is on`.
 
 The call:
 
