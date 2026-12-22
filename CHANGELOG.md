@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The agents follow Anthropic's docs for the Claude 5.6 models. `tradecraft:reviewer` runs at `medium` instead of `high`, and `tradecraft:oracle` on Opus at `xhigh` instead of Fable at `high`. `tradecraft:deep-reasoner` stays at `high`. Both Opus workers sit above the documented starting level on purpose, so that each thinks harder than a lead at `medium`. In 96 recorded review runs no dearer setting found a bug that Sonnet at `medium` missed; `docs/pr-review-research.md` section 26 has the numbers and `docs/orchestration-best-practices.md` section 3 the sources.
+- `deep-reasoner` has a read-only tool list instead of a list of banned tools, so it no longer inherits the session's MCP tools.
+- `/tradecraft:pr-review` no longer lowers severity for a rare trigger, so such a defect can now block. The verifier searches the code freely; the limit of one covers test runs only.
+- `/tradecraft:pr-review-watch` prints `capped` for a review cut by its timeout or budget, prints the review's `Residual risk:` line, and denies the plain commit, push and merge commands.
+- No agent can start subagents of its own: `implementer` and `qa-runner` disallow the `Agent` tool, and the other four do not list it. Claude Code lets a subagent start its own by default.
+- `/tradecraft:lead` can give Codex a writing phase when the user asks for it; an opinion from Codex stays read-only.
+- `/tradecraft:lead` opens with the test for delegating a phase instead of a blanket order to delegate, keeps a chain of dependent steps that fits in one context with one worker, and checks a worker's warning instead of obeying it.
+- `docs/orchestration-best-practices.md` drops the "stop at `high`" rule, drops the comparison with Claude Code's deprecated advisor, and explains from the docs why `Explore` does not run on Haiku.
+
+### Fixed
+
+- `/tradecraft:pr-review-watch` with a clone root as its argument used that root as the directory of every review instead of the PR's clone: Claude Code replaced `$0` in the skill with the argument.
+- A worktree left by a killed review no longer blocks the next review of the same PR.
+
 ## [0.12.0] - 2026-12-21
 
 ### Changed

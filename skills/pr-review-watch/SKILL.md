@@ -58,31 +58,36 @@ When no PR remains, release the lock and print one line that says why: `no new r
 
 ```sh
 printf '%s\t%s\t%s\n' <clone> <url> <owner>/<repo>/<number>-<head7> ... | xargs -P 3 -L 1 sh -c '
-  mkdir -p ~/.cache/pr-review-watch/results/$(dirname "$2")
-  cd "$0" && CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 timeout -k 30s 90m \
-    claude -p "/tradecraft:pr-review $1 --publish" \
+  mkdir -p ~/.cache/pr-review-watch/results/$(dirname "${2}")
+  cd "${0}" && CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 timeout -k 30s 90m \
+    claude -p "/tradecraft:pr-review ${1} --publish" \
     --permission-mode auto --permission-prompts none \
-    --disallowedTools "Edit,Write,NotebookEdit" \
+    --disallowedTools "Edit,Write,NotebookEdit,Bash(git commit *),Bash(git push *),Bash(gh pr merge *)" \
     --strict-mcp-config --max-budget-usd 25 \
     --no-session-persistence --output-format json \
-    > ~/.cache/pr-review-watch/results/$2.json 2> ~/.cache/pr-review-watch/results/$2.err'
+    > ~/.cache/pr-review-watch/results/${2}.json 2> ~/.cache/pr-review-watch/results/${2}.err
+  echo "exit=$?" >> ~/.cache/pr-review-watch/results/${2}.err'
 ```
 
-Why each piece: `-P 3` runs three reviews at once, enough to drain a morning's requests without a dozen concurrent agents hitting rate limits, and the next starts when one finishes; `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` keeps the run open until the review's finders and verifier report: they run as background subagents, and by default a `-p` run stops them after ten minutes of idle waiting and exits with nothing posted; `timeout` is then the only bound on one stuck review, so the lock is not held forever (macOS gets it from coreutils); nobody answers prompts, so `--permission-prompts none` denies instead of hanging; `--disallowedTools` blocks the file-editing tools, the review's own rules cover the shell; `--strict-mcp-config` skips every MCP server, which the review does not use and which cost tokens on every call; `--max-budget-usd` caps one runaway review, and sits above what a high-risk review costs, because a run that reaches the cap before its verifier posts nothing; `--no-session-persistence` leaves nothing in `/resume`.
+Keep the braces in `${0}`, `${1}` and `${2}`: Claude Code replaces the bare form in a skill with the skill's own arguments.
+
+Why each piece: `-P 3` runs three reviews at once, enough to drain a morning's requests without a dozen concurrent agents hitting rate limits, and the next starts when one finishes; `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` keeps the run open until the review's finders and verifier report: they run as background subagents, and by default a `-p` run stops them after ten minutes of idle waiting and exits with nothing posted; `timeout` is then the only bound on one stuck review, so the lock is not held forever (macOS gets it from coreutils); nobody answers prompts, so `--permission-prompts none` denies instead of hanging; `--disallowedTools` blocks the file-editing tools and the plain forms of commit, push and merge, and the review's own rules cover the rest of the shell; the `exit=` line in the `.err` file tells a timeout from another failure; `--strict-mcp-config` skips every MCP server, which the review does not use and which cost tokens on every call; `--max-budget-usd` caps one runaway review, and sits above what a high-risk review costs, because a run that reaches the cap before its verifier posts nothing; `--no-session-persistence` leaves nothing in `/resume`.
 
 One PR failing does not stop the rest. Then print `reviewing <n> PRs: <owner/repo>#<number> ...` and end the turn. Never read a review transcript into this session.
 
 ## 6. Report a finished batch
 
-When the background command's completion notice arrives, read only the `Mode:`, `Review:`, `Findings:`, and `Highest:` lines from each result file's `.result` (`jq -r .result <file> | grep -E '^(Mode|Review|Findings|Highest):'`), plus its first line when none of them is there (`jq -r .result <file> | head -1`), and print one line per PR that posted:
+When the background command's completion notice arrives, read only the `Mode:`, `Review:`, `Findings:`, `Highest:`, and `Residual risk:` lines from each result file's `.result` (`jq -r .result <file> | grep -E '^\**(Mode|Review|Findings|Highest|Residual risk):'`), plus its first line when none of them is there (`jq -r .result <file> | head -1`), and print one line per PR that posted:
 
 ```
 <owner/repo>#<number>: <Review event>, <findings> findings, highest <severity or none>, <cost> USD, <lead turns> lead turns, <minutes> min
 ```
 
-When the file is not valid JSON or `is_error` is true, print `failed <owner/repo>#<number>` and the paths of the `.json` and `.err` files. A run that posted nothing still exits as a success, so check for the post: when `.result` has no `Review:` line, or the line reads `Review: none`, print `not posted <owner/repo>#<number>: ` and the `Mode:` line, or the first line of `.result` when there is no `Mode:` line, then the path of the `.json` file. That covers a review that stopped early, for example on a draft, one that ran out of budget or time before its verifier, and one a project rule withheld. Never start a second attempt yourself: it would spend up to the cap again on each head.
+Print the `Residual risk:` line under it unless it says `none`: it names a check that did not run or a dismissal that failed.
 
-The cost suffix in that template comes from one command per result file that is valid JSON, `jq -r 'select(.total_cost_usd and .num_turns and .duration_ms) | "\((.total_cost_usd*100|round)/100) USD, \(.num_turns) lead turns, \((.duration_ms/60000)|round) min"' <file>`; a `not posted` or `failed` line ends with the same suffix. `num_turns` counts only the lead's own turns, not its workers', so the number is not the review's total work. The numbers show what a rule change did to a review's cost. A file that is not valid JSON, or one without those fields, prints nothing: the line has no suffix.
+When the `.err` file ends in `exit=124` or `exit=137`, print `capped <owner/repo>#<number>: timeout`; when `.subtype` is `error_max_budget_usd`, print `capped <owner/repo>#<number>: budget`; add the paths of the `.json` and `.err` files to either. Otherwise, when the file is not valid JSON or `is_error` is true, print `failed <owner/repo>#<number>` and the paths of the `.json` and `.err` files. A run that posted nothing still exits as a success, so check for the post: when `.result` has no `Review:` line, or the line reads `Review: none`, print `not posted <owner/repo>#<number>: ` and the `Mode:` line, or the first line of `.result` when there is no `Mode:` line, then the path of the `.json` file. That covers a review that stopped early, for example on a draft, one that ended before its verifier, and one a project rule withheld. Never start a second attempt yourself: it would spend up to the cap again on each head.
+
+The cost suffix in that template comes from one command per result file that is valid JSON, `jq -r 'select(.total_cost_usd and .num_turns and .duration_ms) | "\((.total_cost_usd*100|round)/100) USD, \(.num_turns) lead turns, \((.duration_ms/60000)|round) min"' <file>`; a `not posted`, `capped` or `failed` line ends with the same suffix. `num_turns` counts only the lead's own turns, not its workers', so the number is not the review's total work. The numbers show what a rule change did to a review's cost. A file that is not valid JSON, or one without those fields, prints nothing: the line has no suffix.
 
 ## Failures
 
@@ -92,5 +97,6 @@ The cost suffix in that template comes from one command per result file that is 
 | Rate limit, in step 2 or 3 | a `gh` call fails with a rate limit error | Release the lock, print one line with the reset time of the resource that ran out (`core`, `search` or `graphql`), from `gh api rate_limit`, and end the pass. The next pass tries again on its timer. |
 | Stale lock | `lock/pid` names a dead process, or a pid-less lock is older than ten minutes | Step 1. |
 | No local clone | no clone root holds a matching remote | Step 4. |
+| A review cut by its timeout or budget | `.err` ends in `exit=124` or `exit=137`, or `.subtype` is `error_max_budget_usd` | Step 6. |
 | Invalid result or `is_error` | the result file is not valid JSON, or `is_error` is true | Step 6. |
 | A review that posted nothing | `.result` has no `Review:` line, or `Review: none` | Step 6. |

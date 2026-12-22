@@ -64,11 +64,13 @@ Prerequisites:
 | `tradecraft:scout` | haiku | medium | read-only, no CLAUDE.md, 40 turns | Finds files and symbols, reads logs, runs existing checks. |
 | `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md, 80 turns | Runs manual and end-to-end steps, reports pass/fail. |
 | `tradecraft:implementer` | sonnet | medium | writes | Writes code from a spec and runs the existing checks. |
-| `tradecraft:reviewer` | sonnet | high | read-only, no CLAUDE.md | Finds or verifies defects with `file:line` evidence. |
+| `tradecraft:reviewer` | sonnet | medium | read-only, no CLAUDE.md | Finds or verifies defects with `file:line` evidence. |
 | `tradecraft:deep-reasoner` | opus | high | no edits | Designs and debugs by reading code. |
-| `tradecraft:oracle` | fable | high | read-only | One decision call. |
+| `tradecraft:oracle` | opus | xhigh | read-only | One decision call. |
 
-`tradecraft:oracle` takes a major design, a question Opus could not settle, or a phase that failed twice.
+`tradecraft:oracle` takes a major design, a question `tradecraft:deep-reasoner` could not settle, or a phase that failed twice.
+
+Models and efforts follow Anthropic's docs for the Claude 5.6 models, with two deliberate steps above the documented starting level: `tradecraft:deep-reasoner` at `high` and `tradecraft:oracle` at `xhigh`, so that each thinks harder than a lead at `medium`. Run the lead session itself on Opus at `medium`; pick Fable with `/model fable` for a lead that runs many agents for hours. `docs/orchestration-best-practices.md` section 3 has the sources, and `docs/pr-review-research.md` section 26 the runs behind the review settings.
 
 Commands never pass `model`; the agent's frontmatter decides. The one exception is `model: opus` to retry a failed implementer phase.
 
@@ -86,7 +88,7 @@ When a phase fails:
 
 - It retries on the same worker or a stronger one.
 - A second failure goes once to `tradecraft:oracle`. So do the plan for a major architecture, migration, or performance change, and a question `tradecraft:deep-reasoner` could not settle.
-- A disputed verdict can go to the Codex companion script when the OpenAI Codex plugin is installed.
+- A disputed verdict can go to the Codex companion script when the OpenAI Codex plugin is installed. Codex writes code only when you ask for it.
 
 Limits and reports:
 
@@ -177,7 +179,7 @@ One pass:
 3. Finds the local clone under your roots. It never clones.
 4. Runs one `claude -p "/tradecraft:pr-review <url> --publish"` per PR, three at a time, in a background batch.
 
-Each review is capped at 90 minutes and 25 USD. The batch report ends each PR's line with the review's cost, lead turns and minutes. A review that posted nothing shows up as `not posted`; delete its result file to let the next pass try that head again.
+Each review is capped at 90 minutes and 25 USD. The batch report ends each PR's line with the review's cost, lead turns and minutes. A review that posted nothing shows up as `not posted`; one cut by a cap shows up as `capped` with the reason. Delete its result file to let the next pass try that head again.
 
 Run it on a timer with `/loop 15m /tradecraft:pr-review-watch`. A `/loop` expires after seven days and must be started again.
 
