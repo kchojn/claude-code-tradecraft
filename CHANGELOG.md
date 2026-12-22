@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-22
+
 ### Changed
 
 - The agents follow Anthropic's docs for the Claude 5.6 models. `tradecraft:reviewer` runs at `medium` instead of `high`, and `tradecraft:oracle` on Opus at `xhigh` instead of Fable at `high`. `tradecraft:deep-reasoner` stays at `high`. Both Opus workers sit above the documented starting level on purpose, so that each thinks harder than a lead at `medium`. In 96 recorded review runs no dearer setting found a bug that Sonnet at `medium` missed; `docs/pr-review-research.md` section 26 has the numbers and `docs/orchestration-best-practices.md` section 3 the sources.
@@ -222,7 +224,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `/pr-review` scores confidence on whether the defect exists, and posts CONFIRMED findings at every severity.
 - High-confidence PLAUSIBLE items appear in the review body, and a gap between what is shown and what is executed rates MEDIUM.
 
-[Unreleased]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.2...v0.12.0
 [0.11.2]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/kchojn/claude-code-tradecraft/compare/v0.11.0...v0.11.1
