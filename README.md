@@ -65,12 +65,12 @@ Prerequisites:
 | `tradecraft:qa-runner` | haiku | high | no edits, no CLAUDE.md, 80 turns | Runs manual and end-to-end steps, reports pass/fail. |
 | `tradecraft:implementer` | sonnet | medium | writes | Writes code from a spec and runs the existing checks. |
 | `tradecraft:reviewer` | sonnet | medium | read-only, no CLAUDE.md | Finds or verifies defects with `file:line` evidence. |
-| `tradecraft:deep-reasoner` | opus | medium | no edits | Designs and debugs by reading code. |
+| `tradecraft:deep-reasoner` | opus | high | no edits | Designs and debugs by reading code. |
 | `tradecraft:oracle` | opus | xhigh | read-only | One decision call. |
 
 `tradecraft:oracle` takes a major design, a question `tradecraft:deep-reasoner` could not settle, or a phase that failed twice.
 
-Models and efforts follow Anthropic's docs for the Claude 5.6 models, except `tradecraft:oracle`: its `xhigh` is a deliberate step above the documented starting level. Run the lead session itself on Opus at `medium`; pick Fable with `/model fable` for a lead that runs many agents for hours. `docs/orchestration-best-practices.md` section 3 has the sources, and `docs/pr-review-research.md` section 26 the runs behind the review settings.
+Models and efforts follow Anthropic's docs for the Claude 5.6 models, with two deliberate steps above the documented starting level: `tradecraft:deep-reasoner` at `high` and `tradecraft:oracle` at `xhigh`, so that each thinks harder than a lead at `medium`. Run the lead session itself on Opus at `medium`; pick Fable with `/model fable` for a lead that runs many agents for hours. `docs/orchestration-best-practices.md` section 3 has the sources, and `docs/pr-review-research.md` section 26 the runs behind the review settings.
 
 Commands never pass `model`; the agent's frontmatter decides. The one exception is `model: opus` to retry a failed implementer phase.
 

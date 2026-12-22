@@ -26,7 +26,7 @@ Checked against [orchestration-best-practices.md](orchestration-best-practices.m
 | Turn limit is not a provider failure | 11 | Delegation rules: line 97 "A worker that hits its turn limit" |
 | One `tradecraft:qa-runner` run covers one flow; the 80-turn cap is hit by a brief with several | 12 | Verification follows the phase: line 58 "One `tradecraft:qa-runner` run covers one flow" |
 | A worker is resumed at most three times | 12 | Delegation rules: line 96 "Resume a worker at most three times" |
-| Each worker runs at its documented effort level; only the escalation goes above it, at `xhigh`, by the owner's choice | 3 | Workers table: lines 12-19; the skill passes no `effort` |
+| Each worker runs at its documented effort level; `tradecraft:deep-reasoner` at `high` and the escalation at `xhigh` go above it by the owner's choice | 3 | Workers table: lines 12-19; the skill passes no `effort` |
 | Retry on the same or a stronger model, never a cheaper one; `model: opus` for a failed `tradecraft:implementer` phase, `tradecraft:deep-reasoner` for a failed `tradecraft:reviewer` or `tradecraft:scout` phase | 3, 7 | Workers: line 25 "`model: opus`"; Delegation rules: line 97 "Retry on the same worker or a stronger one" |
 | Escalate after two failures, once, read-only, on Opus at `xhigh`; a different provider for disputes | 7 | Workers table: lines 19-20; Delegation rules: line 97 "goes once to `tradecraft:oracle`" |
 | A major design, and a question `tradecraft:deep-reasoner` could not settle, go to `tradecraft:oracle` without two failures | 7 | Workers table: line 19; Phases: line 54 "A major design goes to `tradecraft:oracle`"; Delegation rules: line 97 "report that reaches no conclusion" |

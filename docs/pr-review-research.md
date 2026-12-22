@@ -200,7 +200,7 @@ These values in the skills have no cited source and no recorded run. Dates come 
 - Watcher `90m` timeout per review (`skills/pr-review-watch/SKILL.md`). Raised from `60m` with section 21; the longest recorded review took 29 minutes, so the value is a margin, not a measurement. No measured source; change it when a run shows a better value. The budget cap left this list: section 21 measures it.
 - The reviewing account can dismiss its own review through the REST API (`skills/pr-review/SKILL.md` section 14). The docs name "anyone with write permissions" and do not mention the reviewer. No run here has made the call; the failures table covers a refusal. Record the first run that does.
 - `maxTurns` 40 on `scout` and 80 on `qa-runner` (`agents/`). No run compares them with other values.
-- `deep-reasoner` at `medium` for design and debugging, `oracle` at `xhigh`, and `implementer` at `medium` (`agents/`). The two `medium` settings are the documented starting level; `xhigh` is the owner's choice. Section 26 measures review work only. Change one when a run shows a better value.
+- `deep-reasoner` at `high`, `oracle` at `xhigh`, and `implementer` at `medium` (`agents/`). `medium` is the documented starting level; `high` and `xhigh` are the owner's choice, above a lead at `medium`. Section 26 measures review work only. Change one when a run shows a better value.
 - Second finder on the high-risk tier (`skills/pr-review/SKILL.md` section 4). Set after Bugbot's reordering trick (section 1); the verification post says adding a second reviewer is "often a worse approach than tuning the primary". No run here compares one finder with two. No measured source; change it when a run shows a better value. [How the Claude Code team thinks about verification]
 
 ## 18. Rule files come from the base
@@ -361,7 +361,7 @@ Every setting missed the same bug, `7ff7fcc05088`: a `ValueError` that a caller 
 - `deep-reasoner` had a denylist, so it inherited every MCP tool while reading PR text by others. It now has an allowlist. It still loads CLAUDE.md, so the context pack says which rule files count.
 - The unattended run could commit, push or merge if the model ignored its rules. Deny rules now stop the plain commands. They match text, so `gh api` can still merge: a token that cannot write contents is the real limit.
 
-One high-risk dry run on a public Django pull request, once before these edits and once after: 6 findings with 1 HIGH for $2.86, then 8 findings with 3 HIGH for $2.73. Two of the 8 were already raised on the PR. One run on each side shows that the flow works, not that it finds more. [measured]
+One high-risk dry run on a public Django pull request, once before these edits and once after: 6 findings with 1 HIGH for $2.86, then 8 findings with 3 HIGH for $2.73. `deep-reasoner` ran at `medium` in both. Two of the 8 were already raised on the PR. One run on each side shows that the flow works, not that it finds more. [measured]
 
 Not adopted: moving the watcher's steps into a shell script, because it replaces a working flow and needs its own test against GitHub; `omitClaudeMd` on `deep-reasoner`, because `/tradecraft:lead` needs the project's rules there; splitting the review skill to survive compaction, because no recorded review compacted.
 

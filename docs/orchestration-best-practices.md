@@ -41,7 +41,7 @@ Put such rules in the lead's prompt. Without them, agents over-spawn on simple q
   | `qa-runner` | Haiku 5.5, `high` | `high` for "longer agent tasks, and strict instruction following" |
   | `implementer` | Sonnet 5.6, `medium` | "bug fixes, targeted code generation"; "start with `medium`, the default" |
   | `reviewer` | Sonnet 5.6, `medium` | the same default; our own runs found no gain above it (`docs/pr-review-research.md` section 26) |
-  | `deep-reasoner` | Opus 5.6, `medium` | "large-scale refactoring, complex systems engineering"; "start with `medium`, the default" |
+  | `deep-reasoner` | Opus 5.6, `high` | "large-scale refactoring, complex systems engineering". The docs start Opus at `medium` and describe `high` for "complex reasoning, difficult coding problems". The owner chose `high` so that the worker thinks harder than a lead at `medium` [opinion]. The gain is unmeasured on design and debugging |
   | `oracle` | Opus 5.6, `xhigh` | The owner's choice, not a documented level [opinion]. The docs start Opus at `medium` and allow "a higher level where the gain in quality is worth the cost"; they describe `xhigh` for long-running work and `high` for complex reasoning. One call per question keeps the cost small. The gain is unmeasured |
 
 - List prices per million tokens, input and output: Haiku 5.5 $0.10 and $0.50 on prompts up to 100K tokens, Sonnet 5.6 $2 and $10, Opus 5.6 $4 and $20, Fable 5.2 $8 and $40. [Pricing]

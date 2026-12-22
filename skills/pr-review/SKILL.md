@@ -94,7 +94,7 @@ For a large PR: list the highest-risk paths first, use one `tradecraft:scout` ma
 
 | phase | normal | high-risk |
 |-------|--------|-----------|
-| find, all angles | `tradecraft:reviewer` (sonnet, medium), one worker | `tradecraft:deep-reasoner` (opus, medium) |
+| find, all angles | `tradecraft:reviewer` (sonnet, medium), one worker | `tradecraft:deep-reasoner` (opus, high) |
 | second find, all angles, files in reverse order | none | `tradecraft:reviewer`, in parallel |
 | verify | `tradecraft:reviewer`; `tradecraft:deep-reasoner` when any candidate is HIGH or BLOCKER | `tradecraft:deep-reasoner` |
 | mapping for large PRs | `tradecraft:scout` (haiku, medium) | `tradecraft:scout` |

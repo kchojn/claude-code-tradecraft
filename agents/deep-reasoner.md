@@ -2,7 +2,7 @@
 name: deep-reasoner
 description: Use for design, hard debugging, algorithm design, and verifying work with many hidden edge cases by reading code. Returns a conclusion, the key risks, and a concrete recommendation. Never for manual testing or mechanical edits.
 model: opus
-effort: medium
+effort: high
 tools: Read, Grep, Glob, Bash, LSP, WebFetch, WebSearch
 ---
 

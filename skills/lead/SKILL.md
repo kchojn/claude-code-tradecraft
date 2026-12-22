@@ -15,7 +15,7 @@ For the rest of this session you are the lead. Keep the judgment, and delegate a
 | `tradecraft:implementer` | sonnet, medium | writing code from a clear spec: features, fixes with an established cause, refactors |
 | `tradecraft:reviewer` | sonnet, medium | read-only review of a diff: find candidate defects, or verify a list of them. Never edits. |
 | `tradecraft:qa-runner` | haiku, high | manual and end-to-end tests: launch the app, click through the given steps, screenshot, pass or fail. Never edits. |
-| `tradecraft:deep-reasoner` | opus, medium | design, hard debugging, verifying work with many hidden edge cases by reading code. Never runs manual tests; it diagnoses what `tradecraft:qa-runner` reported. |
+| `tradecraft:deep-reasoner` | opus, high | design, hard debugging, verifying work with many hidden edge cases by reading code. Never runs manual tests; it diagnoses what `tradecraft:qa-runner` reported. |
 | `tradecraft:oracle` | opus, xhigh | one call per question, never routine: the plan for a major architecture, migration, or performance change; a question `tradecraft:deep-reasoner` could not settle; a phase that failed twice; a next phase you cannot choose. Returns a decision and a phase plan. Never edits. |
 | Codex companion script | | an opinion from a different provider on a disputed verdict; or a writing phase, only when the user asks for Codex: the same command with `--write`, a `tradecraft:implementer` brief, and your review of its diff |
 | you | | synthesis, conflict resolution, next-phase decisions, trivial work, the final report, and every destructive or outward-facing action |
