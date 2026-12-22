@@ -2,7 +2,7 @@
 name: reviewer
 description: Use for the find and verify phases of a code review. Read-only; reads code, diffs, history and PR metadata, and returns candidates or verdicts with file:line evidence. Never edits or posts.
 model: sonnet
-effort: high
+effort: medium
 tools: Read, Grep, Glob, Bash
 omitClaudeMd: true
 ---

@@ -45,7 +45,7 @@ Adopted: section 1, including the security exclusions and the pre-existing BLOCK
 - SWE-PRBench: models "detect only 15-31% of human-flagged issues on the diff-only configuration", yet every model degraded as context grew; a 2,000-token structured diff with a summary beat a 2,500-token full-context prompt. SWR-Bench attributes 48% of false positives to missing context. The fix is targeted context, not more of it. [SWE-PRBench, arXiv 2603.26130; SWR-Bench, arXiv 2509.01494]
 - Matt Pocock's skill reviews on two axes, standards and spec, so one cannot mask the other. [mattpocock-skills code-review]
 
-Adopted: angles A to L and the gap sweep in section 5; the verifier's Grep or single test in section 6; the verifier on `deep-reasoner` (Opus, high) whenever a HIGH or BLOCKER candidate exists.
+Adopted: angles A to L and the gap sweep in section 5; the verifier's Grep or single test in section 6; the verifier on `deep-reasoner` (Opus) whenever a HIGH or BLOCKER candidate exists.
 
 ## 5. Severity, confidence, and the comment
 
@@ -115,7 +115,7 @@ Cloudflare's write-up of tuning its review agents gives measured cost changes th
 - Tools a worker cannot use still cost tokens and calls: sub-reviewers that could see the comment-posting tool tried it in 57-76% of sessions. Finders and verifiers now run on the `reviewer` agent, or on `deep-reasoner` for the high-risk tier, instead of `general-purpose`. Both agents are read-only.
 - In 64% of turns the model made a single tool call. The finder now issues its independent reads together in the first turn.
 - About two-thirds of jobs were re-reviews. A re-review now covers only the commits since the reviewed head.
-- On Sonnet 5.5, high effort cost 61% more per run than medium and posted 58% more critical and warning findings, so `reviewer` runs at high effort. [unverified: no run or commit records the 61% and 58% figures]
+- `reviewer` runs at `medium` effort; section 26 has the runs.
 - Cloudflare strips user-controlled boundary tags from the text it reviews so a PR body cannot steer the reviewer. The context pack now marks PR text, issue text, and comments as data, and every brief that carries them says so. [AI code review at Cloudflare]
 
 ## 12. Owner guidance, convergence, and thread state
@@ -150,7 +150,7 @@ Adopted in section 13: the paragraph and fix line must stand alone; the fold is 
 - `--permission-prompts none` denies anything that would prompt instead of hanging; `--disallowedTools` is the hard form of a "never edit" rule; `--strict-mcp-config` skips every configured MCP server; `--max-budget-usd` stops a run at an estimated spend; `--no-session-persistence` keeps the run out of `/resume`. [Claude Code docs, CLI reference and permission modes]
 - Tools a worker cannot use still cost tokens and calls, which is the reason for `--strict-mcp-config` and `--disallowedTools` rather than prose. [Obsessive inference optimization, Cloudflare]
 - `/loop` passes a skill as its prompt only when the skill is model-invocable; `disable-model-invocation: true` turns the fire into plain text. A loop fires only between turns and expires after seven days. [Claude Code docs, scheduled tasks]
-- A subagent cannot start subagents, so a `context: fork` skill cannot run the finder and verifier; a separate process can. [Claude Code docs, subagents]
+- Each review is a separate process because `--max-budget-usd` and `timeout` bound one process, so one stuck or costly review cannot take the others with it. Subagents can start subagents, up to three layers deep by default, so nesting is possible and is not the reason. [Claude Code docs, subagents, "Let subagents spawn their own subagents"; CLI reference]
 - The lock directory exists before the batch writes `lock/pid`. A second pass in that gap finds no pid, and reading that as a dead batch would remove a live lock, so a pid-less lock younger than ten minutes counts as live. [opinion: derived from steps 1 and 5 of `skills/pr-review-watch/SKILL.md`; the ten-minute bound is unmeasured]
 - The Codex step for a disputed verdict follows `docs/orchestration-best-practices.md` section 7, so this document and that one together cover every rule in the command.
 
@@ -199,6 +199,8 @@ These values in the skills have no cited source and no recorded run. Dates come 
 - Watcher `-P 3` (three reviews at once). Set 2026-11-03. The skill gives a reason, enough to drain a morning's requests without hitting rate limits, but no measurement. No measured source; change it when a run shows a better value.
 - Watcher `90m` timeout per review (`skills/pr-review-watch/SKILL.md`). Raised from `60m` with section 21; the longest recorded review took 29 minutes, so the value is a margin, not a measurement. No measured source; change it when a run shows a better value. The budget cap left this list: section 21 measures it.
 - The reviewing account can dismiss its own review through the REST API (`skills/pr-review/SKILL.md` section 14). The docs name "anyone with write permissions" and do not mention the reviewer. No run here has made the call; the failures table covers a refusal. Record the first run that does.
+- `maxTurns` 40 on `scout` and 80 on `qa-runner` (`agents/`). No run compares them with other values.
+- `deep-reasoner` at `medium` for design and debugging, `oracle` at `xhigh`, and `implementer` at `medium` (`agents/`). The two `medium` settings are the documented starting level; `xhigh` is the owner's choice. Section 26 measures review work only. Change one when a run shows a better value.
 - Second finder on the high-risk tier (`skills/pr-review/SKILL.md` section 4). Set after Bugbot's reordering trick (section 1); the verification post says adding a second reviewer is "often a worse approach than tuning the primary". No run here compares one finder with two. No measured source; change it when a run shows a better value. [How the Claude Code team thinks about verification]
 
 ## 18. Rule files come from the base
@@ -323,8 +325,49 @@ Implication: `skills/pr-review/SKILL.md` section 14 no longer reads `autoMergeRe
 
 Not adopted: keeping the gate, because it withholds every clean approval on a repository that uses auto-merge as its normal way to merge; keeping it for fork PRs only, because a writer enabled auto-merge there too and a later push from the fork turns it off; a flag to switch the gate on, because no run here shows a case it would have caught; keeping it on the dismissal alone, because an APPROVE lifts the same change request and a COMMENT would then be stricter than an APPROVE.
 
+## 26. Model and effort for finding and verifying
+
+Recorded runs on 2026-12-22 with Claude Code 2.1.354. The decision rule was set first: the setting that finds the most wins, and a tie or a gap of one goes to the cheaper setting.
+
+**Find.** Eight Django commits, each of which introduced a bug that a later commit fixed and named as a regression: `cd385e6b8c16`, `2f7f30c320b6`, `4bbc27c8686f`, `7ff7fcc05088`, `856c91532676`, `0c634de4e695`, `0804aed32017`, `ecb2b77b4989`. The fixes landed between 2026-11-12 and 2026-12-07, after the models' training data ends. Each run saw a repository with two commits, the parent and the change, and got sections 1 and 5 of the skill as its brief. An Opus judge that did not know the setting compared each candidate list with the real fix.
+
+| Model, effort | Bugs found | Candidates per run | Cost per run | Time per run |
+|---------------|------------|--------------------|--------------|--------------|
+| Sonnet 5.6, `medium` | 14 of 16 | 3.0 | $0.15 | 34 s |
+| Sonnet 5.6, `high` | 14 of 16 | 3.4 | $0.21 | 53 s |
+| Opus 5.6, `low` | 14 of 16 | 3.9 | $0.37 | 43 s |
+| Opus 5.6, `medium` | 14 of 16 | 4.1 | $0.46 | 56 s |
+| Opus 5.6, `high` | 14 of 16 | 4.3 | $0.60 | 77 s |
+| Opus 5.6, `xhigh` | 7 of 8 | 4.5 | $0.91 | 133 s |
+| Fable 5.2, `high` | 7 of 8 | 5.6 | $1.43 | 187 s |
+
+Every setting missed the same bug, `7ff7fcc05088`: a `ValueError` that a caller outside the diff does not catch.
+
+**Verify.** The same eight bugs as claims, once against the change and once against the change with the real fix applied, plus two lists that mix true and false claims about seeded code, run twice. Sonnet 5.6 at `medium`, Sonnet 5.6 at `high` and Opus 5.6 at `medium` each kept 16 of 16 true claims and refuted 24 of 24 false ones, for $0.06, $0.07 and $0.12 a run.
+
+- `reviewer` runs on Sonnet at `medium`, the documented starting level. [Effort parameter]
+- The high-risk tier keeps an Opus finder beside the Sonnet one, and an Opus verifier for HIGH and BLOCKER candidates. These runs show no gain from it. It stays because a wrong verdict there blocks or releases a merge, and the runs are too few to rule out a rare miss.
+- Limits: one Python project, changes of 37 to 553 lines, and scores at the ceiling, so the runs show that a dearer setting adds nothing on bugs like these. They do not rank the models on harder ones. Each worker ran as its own session, not as a subagent.
+
+## 27. Audit of the prompts and the harness
+
+`/doctor prompt-audit`, `/claude-api prompt-audit` and `/claude-api harness-audit` ran on this repository on 2026-12-22 with Claude Code 2.1.354. Each finding was checked against the files, the docs or a reproduction before it was taken.
+
+- Claude Code replaces `$0`, `$1` and `$2` in a skill body with the skill's arguments, "shorthand for `$ARGUMENTS[N]`". With a clone root as the argument the watcher's `cd "$0"` became `cd "~/code"`; `${0}` stays as written. [Claude Code docs, skills] [measured]
+- `git worktree add` refuses a path that exists, so a worktree left by a killed run blocked the next review of that PR. The path now carries the head, and a run that meets an existing path adds its own beside it. It does not remove the old one, because another review may be using it. [measured]
+- The watcher printed `failed` for a run cut by its timeout and dropped the `Residual risk:` line. It now prints `capped` with the reason, and the line.
+- Section 7 of the skill said a rare trigger makes a defect MEDIUM, and section 6 said it never lowers severity. Section 15 here had already rejected scaling severity down for rare triggers, so the MEDIUM wording went.
+- The verifier could read callers but was told to run a single search, and only for a HIGH or BLOCKER candidate. The limit now covers the test run alone.
+- `deep-reasoner` had a denylist, so it inherited every MCP tool while reading PR text by others. It now has an allowlist. It still loads CLAUDE.md, so the context pack says which rule files count.
+- The unattended run could commit, push or merge if the model ignored its rules. Deny rules now stop the plain commands. They match text, so `gh api` can still merge: a token that cannot write contents is the real limit.
+
+One high-risk dry run on a public Django pull request, once before these edits and once after: 6 findings with 1 HIGH for $2.86, then 8 findings with 3 HIGH for $2.73. Two of the 8 were already raised on the PR. One run on each side shows that the flow works, not that it finds more. [measured]
+
+Not adopted: moving the watcher's steps into a shell script, because it replaces a working flow and needs its own test against GitHub; `omitClaudeMd` on `deep-reasoner`, because `/tradecraft:lead` needs the project's rules there; splitting the review skill to survive compaction, because no recorded review compacted.
+
 ## Sources
 
+- [Effort parameter - Claude Developer Platform](https://platform.claude.com/docs/en/build-with-claude/effort)
 - Claude Code built-in `/code-review` recipe, extracted from the `claude` 2.1.299 binary (strings `Angle A`, `PLAUSIBLE by default`, `Sweep for gaps`)
 - [Claude Code review docs](https://code.claude.com/docs/en/code-review)
 - [claude-plugins-official code-review command](https://github.com/anthropics/claude-plugins-official/blob/main/plugins/code-review/commands/code-review.md)

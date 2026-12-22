@@ -3,7 +3,7 @@ name: qa-runner
 description: Use for manual and end-to-end testing - launch the app, click through flows in a browser or desktop build, take screenshots, and report pass/fail against the brief's steps. Never edits code.
 model: haiku
 effort: high
-disallowedTools: Edit, Write, NotebookEdit
+disallowedTools: Agent, Edit, Write, NotebookEdit
 omitClaudeMd: true
 maxTurns: 80
 ---
